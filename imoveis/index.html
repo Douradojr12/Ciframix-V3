@@ -1,0 +1,321 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Atrium Imóveis</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Site de exemplo de um corretor de imóveis: casas e apartamentos com fotos, vídeo, tour 3D e simulador de financiamento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-in">
+    <div class="loader-mark">ATRIUM</div>
+    <div class="loader-num"><span id="loadNum">0</span>%</div>
+  </div>
+  <div class="loader-bar"><i id="loadBar"></i></div>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="cursor" id="cursor"><span id="cursorTxt"></span></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#topo" aria-label="Atrium Imóveis, início">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M4 28V13L16 4l12 9v15h-8v-9h-8v9z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="16" cy="13" r="2.2" fill="var(--aqua)"/></svg>
+    <span>Atrium</span>
+  </a>
+  <nav class="links" id="links">
+    <a href="#imoveis">Imóveis</a>
+    <a href="#video">Vídeo</a>
+    <a href="#tour">Tour 3D</a>
+    <a href="#simulador">Simulador</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <button class="fav-btn" id="favOpen" aria-label="Abrir favoritos">
+    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.2 4 7.1 4c2.2 0 3.7 1.2 4.9 2.8C13.2 5.2 14.7 4 16.9 4c3.9 0 6.2 4.2 4.7 7.7C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>
+    <b id="favCount">0</b>
+  </button>
+  <a class="btn btn-solid magnetic nav-cta" href="#contato">Agendar visita</a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+</header>
+
+<main id="topo">
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-media">
+      <img src="img/casa-noite.jpg" alt="Casa contemporânea com fachada iluminada ao anoitecer" id="heroImg">
+    </div>
+    <div class="hero-shade"></div>
+    <div class="hero-in">
+      <h1 class="hero-title">
+        <span class="line"><span>Endereços que</span></span>
+        <span class="line"><span>mudam a rotina.</span></span>
+      </h1>
+      <p class="hero-sub reveal-up">Casas e apartamentos selecionados em São Paulo e região, com visita guiada em vídeo e tour 3D antes de você sair de casa.</p>
+      <form class="search reveal-up" id="search">
+        <label>
+          <span>Tipo</span>
+          <select id="sType">
+            <option value="todos">Todos</option>
+            <option value="Apartamento">Apartamento</option>
+            <option value="Casa">Casa</option>
+            <option value="Cobertura">Cobertura</option>
+          </select>
+        </label>
+        <label>
+          <span>Quartos</span>
+          <select id="sRooms">
+            <option value="0">Qualquer</option>
+            <option value="1">1+</option>
+            <option value="2">2+</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
+          </select>
+        </label>
+        <label>
+          <span>Até</span>
+          <select id="sMax">
+            <option value="99999999">Sem limite</option>
+            <option value="1000000">R$ 1 mi</option>
+            <option value="2000000">R$ 2 mi</option>
+            <option value="4000000">R$ 4 mi</option>
+            <option value="7000000">R$ 7 mi</option>
+          </select>
+        </label>
+        <button class="btn btn-aqua" type="submit">Buscar
+          <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+    </div>
+    <div class="hero-stats reveal-up" id="heroStats"></div>
+    <a class="scroll-cue" href="#imoveis" aria-label="Rolar para os imóveis"><i></i></a>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+  <!-- LISTAGEM -->
+  <section class="band" id="imoveis">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="reveal-up">Imóveis disponíveis</h2>
+        <div class="chips" id="chips" role="tablist"></div>
+      </div>
+      <div class="toolbar">
+        <p id="resultTxt" aria-live="polite"></p>
+        <label class="sort">Ordenar
+          <select id="sort">
+            <option value="destaque">Destaques</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+            <option value="area">Maior área</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>Nenhum imóvel com esses filtros. <button class="link" id="clearF">Limpar filtros</button></p>
+      <p class="sample-note">Site de exemplo: imóveis, preços e contatos são fictícios. Fotos do Unsplash.</p>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="band deep" id="video">
+    <div class="wrap video-grid">
+      <div class="video-copy">
+        <h2 class="reveal-up">Visita em vídeo, cômodo por cômodo</h2>
+        <p class="reveal-up">Casa Granja Viana, 340 m². Toque em um ambiente para pular direto para ele.</p>
+        <ol class="chapters" id="chapters"></ol>
+      </div>
+      <div class="player reveal-scale" id="player">
+        <video id="vid" src="tour.mp4" poster="img/poster.jpg" playsinline muted preload="metadata"></video>
+        <button class="play" id="playBtn" aria-label="Reproduzir vídeo">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+        </button>
+        <div class="vbar">
+          <button id="vToggle" aria-label="Pausar/reproduzir"><svg viewBox="0 0 24 24" width="18" height="18"><path id="vIcon" d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+          <div class="vtrack" id="vTrack"><i id="vFill"></i><div id="vMarks"></div></div>
+          <span id="vTime">0:00</span>
+          <button id="vFull" aria-label="Tela cheia"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOUR 3D -->
+  <section class="band" id="tour">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 class="reveal-up">Ande pelo apartamento</h2>
+          <p class="lead reveal-up">Apartamento Moema, 128 m², 3 quartos. Modelo 3D ilustrativo: arraste para olhar, use W A S D ou as setas, ou clique no chão para caminhar.</p>
+        </div>
+      </div>
+      <div class="tour" id="tourBox">
+        <canvas id="tourCanvas"></canvas>
+        <div class="tour-start" id="tourStart">
+          <svg class="plan-art" viewBox="-0.5 -2.5 13 12" aria-hidden="true" id="planArt"></svg>
+          <button class="btn btn-aqua big magnetic" id="tourGo">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM9 22l1.5-7L8 13V9.5L12 8l3 3h3M10.5 15 14 17v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Entrar no apartamento
+          </button>
+          <p>Funciona no mouse, teclado e toque.</p>
+        </div>
+        <div class="hud" id="hud" hidden>
+          <div class="hud-room"><small>Você está em</small><b id="hudRoom">Sala de estar</b><span id="hudArea"></span></div>
+          <canvas class="minimap" id="minimap" width="240" height="210" aria-label="Mapa do apartamento; clique para ir até um ponto"></canvas>
+          <div class="hud-rooms" id="hudRooms"></div>
+          <div class="hud-tools">
+            <button id="tAuto" class="tool">▶ Tour automático</button>
+            <button id="tNight" class="tool">Noite</button>
+            <label class="tool sel">Piso
+              <select id="tFloor">
+                <option value="oak">Carvalho claro</option>
+                <option value="walnut">Nogueira</option>
+                <option value="stone">Porcelanato</option>
+              </select>
+            </label>
+            <button id="tFull" class="tool" aria-label="Tela cheia">⤢</button>
+          </div>
+          <div class="joy" id="joy"><i id="joyKnob"></i></div>
+          <div class="keys-hint" id="keysHint">W A S D para andar · arraste para olhar · Shift corre</div>
+        </div>
+        <div class="tour-error" id="tourErr" hidden>Não foi possível iniciar o 3D neste navegador.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIMULADOR -->
+  <section class="band tint" id="simulador">
+    <div class="wrap sim">
+      <div class="sim-form">
+        <h2 class="reveal-up">Quanto fica a parcela?</h2>
+        <p class="lead">Simulação aproximada pelas tabelas SAC e Price. Taxa típica de bancos em 2026: cerca de 10,5% a 12% ao ano.</p>
+        <label class="field">Imóvel
+          <select id="simProp"></select>
+        </label>
+        <div class="range">
+          <div class="range-top"><span>Valor do imóvel</span><b id="oValor"></b></div>
+          <input type="range" id="simValor" min="300000" max="10000000" step="10000">
+        </div>
+        <div class="range">
+          <div class="range-top"><span>Entrada</span><b id="oEntrada"></b></div>
+          <input type="range" id="simEntrada" min="20" max="80" step="1" value="30">
+        </div>
+        <div class="range">
+          <div class="range-top"><span>Prazo</span><b id="oPrazo"></b></div>
+          <input type="range" id="simPrazo" min="60" max="420" step="12" value="360">
+        </div>
+        <div class="range">
+          <div class="range-top"><span>Juros ao ano</span><b id="oJuros"></b></div>
+          <input type="range" id="simJuros" min="8" max="14" step="0.1" value="11.2">
+        </div>
+      </div>
+      <div class="sim-out">
+        <div class="sim-figs">
+          <div><small>1ª parcela SAC</small><b id="rSac"></b><span id="rSacLast"></span></div>
+          <div><small>Parcela Price</small><b id="rPrice"></b><span>fixa no prazo todo</span></div>
+          <div><small>Renda mínima sugerida</small><b id="rRenda"></b><span>parcela até 30% da renda</span></div>
+        </div>
+        <div class="fig" id="simFig"><svg id="simSvg" role="img" aria-label="Saldo devedor ao longo do tempo"></svg></div>
+        <p class="sim-note" id="simNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+  <section class="band deep" id="contato">
+    <div class="wrap contact">
+      <div class="agent">
+        <div class="agent-card reveal-scale">
+          <div class="monogram">RC</div>
+          <div>
+            <b>Rafael Costa</b>
+            <span>Corretor de imóveis · CRECI 000000-F (exemplo)</span>
+          </div>
+        </div>
+        <h2 class="reveal-up">Vamos marcar uma visita?</h2>
+        <p>Atendo em São Paulo, Grande SP e litoral norte. Respondo no mesmo dia, inclusive aos sábados.</p>
+        <ul class="contact-list">
+          <li><small>WhatsApp</small><a href="https://wa.me/5511555501234">(11) 5555-0123</a></li>
+          <li><small>E-mail</small><a href="mailto:contato@atrium.exemplo">contato@atrium.exemplo</a></li>
+          <li><small>Escritório</small><span>Rua Joaquim Floriano, 000 · Itaim Bibi</span></li>
+        </ul>
+      </div>
+      <form class="cform" id="cform" novalidate>
+        <div class="cform-in" id="cformIn">
+          <label class="field">Seu nome<input id="cNome" required autocomplete="name" placeholder="Maria Souza"></label>
+          <label class="field">Telefone<input id="cTel" required inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
+          <label class="field">Imóvel de interesse<select id="cProp"></select></label>
+          <fieldset class="field days"><legend>Melhor dia</legend><div id="cDays"></div></fieldset>
+          <label class="field">Mensagem<textarea id="cMsg" rows="3" placeholder="Gostaria de visitar no fim da tarde."></textarea></label>
+          <button class="btn btn-aqua big" type="submit">Pedir visita</button>
+          <p class="err" id="cErr" hidden>Preencha nome e telefone.</p>
+        </div>
+        <div class="cdone" id="cDone" hidden>
+          <svg viewBox="0 0 52 52" width="64" height="64"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path class="tick" d="M15 27l7 7 15-16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Pedido registrado nesta página</h3>
+          <p id="cDoneTxt"></p>
+          <button class="btn btn-ghost" type="button" id="cAgain">Fazer outro pedido</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="#topo"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M4 28V13L16 4l12 9v15h-8v-9h-8v9z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="16" cy="13" r="2.2" fill="var(--aqua)"/></svg><span>Atrium</span></a>
+    <p>Site de demonstração. Imóveis, valores e contatos fictícios. Fotografias: Unsplash.</p>
+    <a href="#topo" class="link">Voltar ao topo ↑</a>
+  </div>
+</footer>
+
+<!-- MODAL DETALHE -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-bg" data-close></div>
+  <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="x" data-close aria-label="Fechar">✕</button>
+    <div class="gal">
+      <div class="gal-track" id="galTrack"></div>
+      <button class="gal-nav prev" id="galPrev" aria-label="Foto anterior">‹</button>
+      <button class="gal-nav next" id="galNext" aria-label="Próxima foto">›</button>
+      <div class="gal-count" id="galCount"></div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="sheet-body">
+      <div class="sheet-main">
+        <p class="kicker" id="mWhere"></p>
+        <h3 id="mTitle"></h3>
+        <p class="price" id="mPrice"></p>
+        <div class="specs" id="mSpecs"></div>
+        <p id="mDesc"></p>
+        <ul class="feats" id="mFeats"></ul>
+      </div>
+      <aside class="sheet-side">
+        <div class="mini-sim">
+          <small>Parcela estimada (Price, 30% de entrada, 30 anos, 11,2% a.a.)</small>
+          <b id="mParcela"></b>
+        </div>
+        <button class="btn btn-solid big" id="mVisit">Agendar visita</button>
+        <button class="btn btn-ghost big" id="mSim">Simular financiamento</button>
+        <button class="btn btn-ghost big" id="mTour" hidden>Fazer tour 3D</button>
+        <button class="btn btn-ghost big" id="mFav">♡ Favoritar</button>
+      </aside>
+    </div>
+  </article>
+</div>
+
+<!-- GAVETA FAVORITOS / COMPARAR -->
+<div class="drawer" id="drawer" hidden>
+  <div class="modal-bg" data-dclose></div>
+  <aside class="drawer-in" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="drawer-head"><h3 id="dTitle">Favoritos</h3><button class="x" data-dclose aria-label="Fechar">✕</button></div>
+    <div id="dBody"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="app.js"></script>
+<script src="tour.js"></script>
